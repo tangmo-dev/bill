@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>บิลเงินสด</title>
+<style id="pagesize">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eceeec;color:#1c2b3a;font:15px/1.45 "Sarabun","Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif}
+.app{display:flex;gap:20px;padding:20px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+form{width:360px;background:#fff;border-radius:12px;padding:18px}
+h2{margin:0 0 6px;font-size:18px}
+h3{margin:16px 0 2px;font-size:14px;color:#2d4f6c}
+label{display:block;margin-top:8px;font-size:13px;color:#506274}
+input,select,textarea{width:100%;font:inherit;padding:6px 8px;border:1px solid #b9c4ce;border-radius:6px;margin-top:2px}
+input[type=checkbox]{width:auto;margin-right:6px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #2d4f6c;background:#fff;color:#2d4f6c;cursor:pointer}
+button.main{background:#2d4f6c;color:#fff;font-weight:700}
+.actions{display:flex;gap:8px;margin-top:18px}.actions button{flex:1}
+#preview{overflow-x:auto;max-width:100%}
+.bill{width:190mm;background:#fff;border:2px solid #2d4f6c;border-radius:16px;overflow:hidden;color:#173654;font-size:11.5pt}
+.copy2{display:none}
+.head{display:grid;grid-template-columns:30mm 1fr 30mm;padding:5mm 5mm 1mm;text-align:center}
+.head img{width:25mm;height:25mm;object-fit:contain}
+.head h1{margin:0;font-size:27pt;line-height:1.25}
+.no{padding:0 6mm 3mm}
+.title{display:flex;justify-content:space-between;align-items:center;border-block:2px solid #2d4f6c;padding:2mm 5mm;text-align:center}
+.title b{font-size:15pt}
+.title .t b{font-size:22pt;display:block;line-height:1.3}
+.cust{padding:2mm 5mm 3mm}
+.f{display:grid;grid-template-columns:1fr 55mm;column-gap:5mm;border-bottom:1px solid #c5d0da;padding:1.5mm 0}
+.f:last-child{border:0}
+.f.full{grid-template-columns:1fr}
+.f small,.sm{display:block;color:#5b7086;font-size:9.5pt}
+.v{min-height:1.45em;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;table-layout:fixed;border-top:1px solid #5b7a96}
+th,td{border:1px solid #5b7a96;padding:2mm 3mm;vertical-align:top;overflow-wrap:anywhere}
+th:first-child,td:first-child{border-left:0;text-align:center}
+th:last-child,td:last-child{border-right:0}
+th small{display:block;font-weight:400}
+td.n{text-align:right;white-space:nowrap}
+tr.blank td{height:8mm}
+tr.main-row td{height:30mm}
+.sum{display:grid;grid-template-columns:1fr 43mm;border-bottom:1px solid #5b7a96}
+.sum>div{padding:2mm 3mm}
+.sum>div+div{border-left:1px solid #5b7a96;text-align:right}
+.words{text-align:center;padding-top:2mm}
+.total{font-size:20pt;font-weight:700}
+.sign{display:grid;grid-template-columns:35mm 1fr 35mm;padding:9mm 5mm 1mm;text-align:center}
+.sign>div:first-child{text-align:left}
+.paid{padding:0 5mm 4mm;color:#5b7086;font-size:10pt}
+.bill{zoom:var(--fit,1)}
+summary{margin-top:16px;font-weight:700;color:#2d4f6c;padding:6px 0;cursor:pointer}
+#msg{margin-top:8px;color:#2d4f6c}
+@media screen and (max-width:760px){
+  body{font-size:17px}
+  .app{padding:10px;gap:12px}
+  form{width:100%}
+  input,select,textarea{font-size:18px;padding:10px}
+  label{font-size:15px}
+  button{font-size:19px;padding:14px}
+}
+@media print{
+  body{background:#fff}
+  form{display:none}
+  .app{display:block;padding:0}
+  #preview{overflow:visible}
+  .bill{zoom:1;margin:0 auto;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.a5 .bill{zoom:.7}
+  body.two .copy2{display:block;break-before:page}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<form id="form" autocomplete="off">
+  <h2>ออกบิลเงินสด</h2>
+  <div class="row">
+    <label>เลขที่บิล<input id="no"></label>
+    <label>วันที่ออกบิล<input id="date" type="date"></label>
+  </div>
+  <h3>ลูกค้า</h3>
+  <label>นามลูกค้า / บริษัท<input id="name" list="customers" placeholder="พิมพ์ชื่อ (ลูกค้าเก่าเลือกจากรายการได้)"></label>
+  <datalist id="customers"></datalist>
+  <label>ที่อยู่<textarea id="address" rows="2"></textarea></label>
+  <div class="row">
+    <label>เลขผู้เสียภาษี<input id="tax" inputmode="numeric"></label>
+    <label>ผู้เข้าพัก<input id="guest"></label>
+  </div>
+  <h3>ค่าห้องพัก</h3>
+  <label>ชื่อรายการ<input id="desc" value="ค่าบริการห้องพัก"></label>
+  <label>หมายเลขห้อง (คั่นด้วย , )<input id="roomNos" placeholder="เช่น 5,6,7"></label>
+  <div class="row">
+    <label>จำนวนห้อง<input id="rooms" type="number" min="0" step="1"></label>
+    <label>จำนวนคืน<input id="nights" type="number" min="0" step="1"></label>
+  </div>
+  <label>ราคา ต่อห้อง ต่อคืน (บาท)<input id="price" type="number" min="0" step="0.01"></label>
+  <details><summary>รายการอื่น (ถ้ามี)</summary><div id="extras"></div></details>
+  <h3>การชำระเงิน</h3>
+  <div class="row">
+    <label>วิธีชำระ<select id="pay"><option>โอนเงิน</option><option>เงินสด</option><option value="">ยังไม่ชำระ</option></select></label>
+    <label>ขนาดกระดาษ<select id="paper"><option>A4</option><option>A5</option></select></label>
+  </div>
+  <label>ชื่อผู้รับเงิน<input id="collector"></label>
+  <label><input id="two" type="checkbox">พิมพ์สำเนาเพิ่มอีก 1 แผ่น</label>
+  <details id="setup"><summary>ตั้งค่าร้าน (ทำครั้งเดียว)</summary>
+    <label>นำเข้าไฟล์ตั้งค่า<input id="import" type="file" accept=".json,application/json"></label>
+    <label>ชื่อร้าน<input id="shop"></label>
+    <label>ที่อยู่ร้าน<input id="shopAddr"></label>
+    <label>โทรศัพท์<input id="shopTel"></label>
+    <label>โลโก้<input id="logo" type="file" accept="image/*"></label>
+    <label>อักษรนำเลขที่บิล<input id="prefix" value="PJ-M"></label>
+  </details>
+  <div id="msg" role="status"></div>
+  <div class="actions">
+    <button type="button" id="new">บิลใหม่</button>
+    <button type="button" class="main" id="print">พิมพ์บิล</button>
+  </div>
+</form>
+<div id="preview"></div>
+</div>
+<template id="tpl">
+<div class="bill">
+  <div class="head">
+    <div><img data-logo alt="" hidden></div>
+    <div><h1 data-o="shop"></h1><span data-o="shopAddr"></span><br><span data-o="shopTel"></span></div>
+    <div></div>
+  </div>
+  <div class="no">เลขที่ / No. <b data-o="no"></b></div>
+  <div class="title"><b>CASHSALE</b><div class="t"><b>บิลเงินสด</b><span data-o="sub">ใบเสร็จรับเงิน</span></div><b>CASHSALE</b></div>
+  <div class="cust">
+    <div class="f"><div><small>นาม / Customer</small><div class="v" data-o="name" style="font-weight:700"></div></div><div><small>วันที่ / Date</small><div class="v" data-o="date"></div></div></div>
+    <div class="f full"><div><small>ที่อยู่ / Address</small><div class="v" data-o="address"></div></div></div>
+    <div class="f"><div><small>ผู้เข้าพัก / Guest</small><div class="v" data-o="guest"></div></div><div><small>เลขผู้เสียภาษี / Tax ID</small><div class="v" data-o="tax"></div></div></div>
+  </div>
+  <table>
+    <colgroup><col style="width:23mm"><col><col style="width:36mm"><col style="width:43mm"></colgroup>
+    <thead><tr><th>จำนวน<small>Quantity</small></th><th>รายการ<small>Description</small></th><th>หน่วยละ<small>Unit Price</small></th><th>จำนวนเงิน<small>Amount</small></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="sum">
+    <div><span class="sm">จำนวนเงินตัวอักษร / Baht</span><div class="words" data-o="words"></div></div>
+    <div><span class="sm">รวมเงิน / Total</span><div class="total" data-o="total"></div></div>
+  </div>
+  <div class="sign"><div>ผู้รับเงิน<br>Collector</div><div>........................................................<br>(<span data-o="collector"></span>)</div><div></div></div>
+  <div class="paid" data-o="paid"></div>
+</div>
+</template>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='baanpakjai-bill-v1';
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},
+  set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+const FIELDS=['no','date','name','address','tax','guest','desc','roomNos','rooms','nights','price','pay','paper','collector'];
+let db=store.get(); db.customers=db.customers||{};
+
+for(let i=0;i<3;i++){
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML='<input class="xq" type="number" min="0" step="any" placeholder="จำนวน" style="flex:0 0 72px"><input class="xd" placeholder="รายการ"><input class="xp" type="number" min="0" step="0.01" placeholder="หน่วยละ" style="flex:0 0 90px">';
+  $('extras').appendChild(d);
+}
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const money=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const thaiDate=s=>s?new Date(s+'T12:00:00').toLocaleDateString('th-TH-u-ca-buddhist',{day:'numeric',month:'long',year:'numeric'}):'';
+
+function readNum(n){
+  const d=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],u=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+  if(n>=1e6){const r=n%1e6;return readNum(Math.floor(n/1e6))+'ล้าน'+(r?(r===1?'เอ็ด':readNum(r)):'')}
+  const s=String(n);let out='';
+  for(let i=0;i<s.length;i++){
+    const x=+s[i],p=s.length-1-i;if(!x)continue;
+    if(p===1&&x===1)out+='สิบ';
+    else if(p===1&&x===2)out+='ยี่สิบ';
+    else if(p===0&&x===1&&s.length>1)out+='เอ็ด';
+    else out+=d[x]+u[p];
+  }
+  return out;
+}
+function bahtText(v){
+  const c=Math.round(v*100),b=Math.floor(c/100),s=c%100;
+  if(!c)return'';
+  return (b?readNum(b)+'บาท':'')+(s?readNum(s)+'สตางค์':'ถ้วน');
+}
+
+function items(){
+  const list=[],r=+$('rooms').value||0,n=+$('nights').value||0,p=+$('price').value||0;
+  if(r||n||p){
+    const nos=$('roomNos').value.trim();
+    list.push({q:(r||'-')+' ห้อง\n'+(n||'-')+' คืน',t:($('desc').value.trim()||'ค่าบริการห้องพัก')+(nos?' ห้อง '+nos:''),
+      s:'จำนวน '+(r||'-')+' ห้อง × '+(n||'-')+' คืน',p,a:Math.round(r*n*p*100)/100});
+  }
+  document.querySelectorAll('#extras .row').forEach(row=>{
+    const q=+row.querySelector('.xq').value||0,t=row.querySelector('.xd').value.trim(),p=+row.querySelector('.xp').value||0;
+    if(t||p)list.push({q:q||1,t,p,a:Math.round((q||1)*p*100)/100});
+  });
+  return list;
+}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+
+function bill(copy){
+  const node=$('tpl').content.firstElementChild.cloneNode(true);
+  const out=(k,v)=>node.querySelector('[data-o="'+k+'"]').textContent=v;
+  ['no','name','address','tax','guest','collector'].forEach(k=>out(k,$(k).value));
+  out('date',thaiDate($('date').value));
+  out('shop',$('shop').value);out('shopAddr',$('shopAddr').value);out('shopTel',$('shopTel').value?'โทร. '+$('shopTel').value:'');
+  if(db.shop?.logo){const g=node.querySelector('[data-logo]');g.src=db.shop.logo;g.hidden=false}
+  if(copy){out('sub','ใบเสร็จรับเงิน (สำเนา)');node.classList.add('copy2')}
+  const body=node.querySelector('tbody'),list=items();
+  list.forEach(it=>{
+    const tr=el('tr'),q=el('td',it.q),d=el('td');q.style.whiteSpace='pre-line';
+    d.appendChild(el('b',it.t));
+    if(it.s){d.appendChild(el('div',it.s));tr.className='main-row'}
+    tr.append(q,d,el('td',money(it.p),'n'),el('td',money(it.a),'n'));body.appendChild(tr);
+  });
+  for(let i=list.length;i<4;i++){const tr=el('tr',undefined,'blank');for(let j=0;j<4;j++)tr.appendChild(el('td'));body.appendChild(tr)}
+  const total=list.reduce((s,i)=>s+Math.round(i.a*100),0)/100;
+  out('total',money(total));out('words',bahtText(total));
+  out('paid',$('pay').value?'รับชำระครบแล้ว · วิธีชำระ: '+$('pay').value:'');
+  if(!$('pay').value)out('sub','ใบแจ้งยอดค่าที่พัก'+(copy?' (สำเนา)':''));
+  return node;
+}
+function render(){
+  $('preview').replaceChildren(bill(false),bill(true));
+  const a5=$('paper').value==='A5';
+  $('pagesize').textContent='@page{size:'+(a5?'A5':'A4')+' portrait;margin:'+(a5?6:10)+'mm}';
+  document.body.classList.toggle('a5',a5);
+  document.body.classList.toggle('two',$('two').checked);
+}
+function save(){
+  const f={};FIELDS.forEach(k=>f[k]=$(k).value);
+  f.two=$('two').checked;
+  f.extras=[...document.querySelectorAll('#extras input')].map(i=>i.value);
+  db.draft=f;store.set(db);
+}
+function fillList(){$('customers').replaceChildren(...Object.keys(db.customers).map(n=>{const o=el('option');o.value=n;return o}))}
+const billNo=n=>(db.shop?.prefix||'PJ-M')+String(n).padStart(6,'0');
+
+const SHOP=['shop','shopAddr','shopTel','prefix'];
+function fillShop(){SHOP.forEach(k=>{if(db.shop?.[k]!==undefined)$(k).value=db.shop[k]})}
+function saveShop(extra){db.shop=db.shop||{};SHOP.forEach(k=>db.shop[k]=$(k).value);Object.assign(db.shop,extra);store.set(db)}
+function setNoPrefix(){const m=$('no').value.match(/(\d+)$/);$('no').value=billNo(m?+m[1]:1)}
+$('import').onchange=async e=>{
+  try{
+    const c=JSON.parse(await e.target.files[0].text());
+    if(!c.shop)throw 0;
+    [...SHOP,'collector'].forEach(k=>{if(typeof c[k]==='string')$(k).value=c[k]});
+    saveShop(typeof c.logo==='string'&&c.logo.startsWith('data:image/')?{logo:c.logo}:{});
+    setNoPrefix();render();save();$('setup').open=false;$('msg').textContent='ตั้งค่าเรียบร้อยแล้ว';
+  }catch(x){$('msg').textContent='ไฟล์ตั้งค่าไม่ถูกต้อง'}
+};
+$('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();
+  im.onload=()=>{const k=Math.min(1,300/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    saveShop({logo:c.toDataURL('image/png')});render();URL.revokeObjectURL(im.src)};
+  im.src=URL.createObjectURL(f)};
+function fresh(no){
+  const keep={paper:$('paper').value,collector:$('collector').value};
+  $('form').reset();
+  $('no').value=no;$('date').value=today();
+  $('paper').value=keep.paper;$('collector').value=keep.collector;fillShop();
+}
+if(db.draft){
+  FIELDS.forEach(k=>$(k).value=db.draft[k]??$(k).defaultValue??'');
+  $('two').checked=db.draft.two;
+  document.querySelectorAll('#extras input').forEach((i,n)=>i.value=db.draft.extras?.[n]||'');
+}else fresh(billNo(11));
+fillShop();
+if(!$('shop').value)$('setup').open=true;
+
+$('form').addEventListener('input',e=>{
+  if(e.target.type==='file')return;
+  if(SHOP.includes(e.target.id)){saveShop();if(e.target.id==='prefix')setNoPrefix()}
+  if(e.target.id==='roomNos'){const c=e.target.value.split(',').filter(x=>x.trim()).length;$('rooms').value=c||''}
+  if(e.target.id==='name'){const c=db.customers[e.target.value];if(c){$('address').value=c.address;$('tax').value=c.tax}}
+  render();save();
+});
+$('form').addEventListener('submit',e=>e.preventDefault());
+function remember(){
+  const n=$('name').value.trim();
+  if(n){db.customers[n]={address:$('address').value,tax:$('tax').value};fillList()}
+  save();
+}
+$('print').onclick=()=>{remember();render();window.print()};
+$('new').onclick=()=>{
+  if(!confirm('เริ่มบิลใหม่? ข้อมูลบนบิลนี้จะถูกล้าง'))return;
+  remember();
+  const m=$('no').value.match(/(\d+)$/);
+  fresh(m?billNo(+m[1]+1):'');render();save();
+};
+function fit(){const w=Math.min($('preview').parentElement.clientWidth-20,720);
+  document.documentElement.style.setProperty('--fit',Math.min(1,w/720))}
+addEventListener('resize',fit);
+fillList();fit();render();
+</script>
+</body>
+</html>
