@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<script>/* LINE's built-in browser cannot print: ask LINE to reopen in the real browser */
+if(/ Line\//.test(navigator.userAgent)&&!/openExternalBrowser=1/.test(location.search))
+  location.replace(location.pathname+'?openExternalBrowser=1');</script>
 <title>บิลเงินสด</title>
 <style id="pagesize">@page{size:A4 portrait;margin:10mm}</style>
 <style>
@@ -63,7 +66,11 @@ summary{margin-top:16px;font-weight:700;color:#2d4f6c;padding:6px 0;cursor:point
   label{font-size:15px}
   button{font-size:19px;padding:14px}
 }
+#inapp{margin:10px;padding:14px;background:#fff1d6;border:2px solid #d98a00;border-radius:12px;text-align:center}
+#inapp[hidden]{display:none}
+#inapp a{display:block;margin:10px 0;padding:14px;background:#2d4f6c;color:#fff;border-radius:8px;text-decoration:none;font-weight:700}
 @media print{
+  #inapp{display:none}
   body{background:#fff}
   form{display:none}
   .app{display:block;padding:0}
@@ -75,6 +82,11 @@ summary{margin-top:16px;font-weight:700;color:#2d4f6c;padding:6px 0;cursor:point
 </style>
 </head>
 <body>
+<div id="inapp" hidden>
+  <b>หน้านี้สั่งพิมพ์ไม่ได้ในแอปที่เปิดอยู่</b><br>กรุณาเปิดด้วย Chrome แล้วกรอกบิลในนั้น
+  <a id="chrome">เปิดใน Chrome</a>
+  <div>ถ้ากดแล้วไม่ไป ให้แตะเมนู ⋮ แล้วเลือก “เปิดในเบราว์เซอร์”</div>
+</div>
 <div class="app">
 <form id="form" autocomplete="off">
   <h2>ออกบิลเงินสด</h2>
@@ -259,7 +271,16 @@ function remember(){
   if(n){db.customers[n]={address:$('address').value,tax:$('tax').value};fillList()}
   save();
 }
-$('print').onclick=()=>{remember();render();window.print()};
+const inApp=/ Line\/|FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent);
+if(inApp){
+  $('inapp').hidden=false;
+  $('chrome').href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';
+}
+$('print').onclick=()=>{
+  remember();render();
+  if(inApp){$('inapp').scrollIntoView();return}
+  window.print();
+};
 $('new').onclick=()=>{
   if(!confirm('เริ่มบิลใหม่? ข้อมูลบนบิลนี้จะถูกล้าง'))return;
   remember();
