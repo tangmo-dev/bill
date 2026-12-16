@@ -69,6 +69,28 @@ summary{margin-top:16px;font-weight:700;color:#2d4f6c;padding:6px 0;cursor:point
 #inapp{margin:10px;padding:14px;background:#fff1d6;border:2px solid #d98a00;border-radius:12px;text-align:center}
 #inapp[hidden]{display:none}
 #inapp a{display:block;margin:10px 0;padding:14px;background:#2d4f6c;color:#fff;border-radius:8px;text-decoration:none;font-weight:700}
+body.a5 .bill{width:136mm;font-size:11pt}
+body.a5 .head{grid-template-columns:24mm 1fr 6mm;padding:4mm 4mm 1mm}
+body.a5 .head img{width:19mm;height:19mm}
+body.a5 .head h1{font-size:23pt}
+body.a5 .no,body.a5 .cust,body.a5 .paid{padding-left:4mm;padding-right:4mm}
+body.a5 .title{padding:2mm 4mm}
+body.a5 .title b{font-size:13pt}
+body.a5 .title .t b{font-size:19pt}
+body.a5 .f{grid-template-columns:1fr 42mm;column-gap:3mm}
+body.a5 .f small,body.a5 .sm{font-size:9pt}
+body.a5 .f{padding:1mm 0}
+body.a5 .cust{padding-top:1mm;padding-bottom:2mm}
+body.a5 .paid{padding-bottom:3mm}
+body.a5 th,body.a5 td{padding:2mm 2mm}
+body.a5 col:nth-child(1){width:20mm!important}
+body.a5 col:nth-child(3){width:24mm!important}
+body.a5 col:nth-child(4){width:30mm!important}
+body.a5 tr.main-row td{height:16mm}
+body.a5 tr.blank td{height:6mm}
+body.a5 .sum{grid-template-columns:1fr 36mm}
+body.a5 .total{font-size:17pt}
+body.a5 .sign{grid-template-columns:24mm 1fr 6mm;padding:3mm 4mm 0}
 @media print{
   #inapp{display:none}
   body{background:#fff}
@@ -76,7 +98,6 @@ summary{margin-top:16px;font-weight:700;color:#2d4f6c;padding:6px 0;cursor:point
   .app{display:block;padding:0}
   #preview{overflow:visible}
   .bill{zoom:1;margin:0 auto;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body.a5 .bill{zoom:.7}
   body.two .copy2{display:block;break-before:page}
 }
 </style>
